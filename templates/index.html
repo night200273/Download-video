@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夜夜高解析視頻下載器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 動態背景粒子效果 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 25px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .header-icon {
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #fff;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        .quality-info {
+            font-size: 13px;
+            color: #fff;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            border-left: 3px solid #ffd700;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 50%, #ff6b6b 100%);
+            background-size: 200% auto;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            background-position: right center;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.25), rgba(255, 152, 0, 0.25));
+            border: 2px solid rgba(255, 193, 7, 0.6);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 25px 0;
+            color: #fff;
+            backdrop-filter: blur(5px);
+            animation: slideIn 0.6s ease-out 0.2s both;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .tip {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.25), rgba(34, 139, 34, 0.25));
+            border: 2px solid rgba(40, 167, 69, 0.6);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 25px 0;
+            color: #fff;
+            backdrop-filter: blur(5px);
+            animation: slideIn 0.6s ease-out 0.4s both;
+        }
+
+        .tip strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .warning ul, .tip ul {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .warning ul li, .tip ul li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .warning ul li::before, .tip ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            button {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+
+        /* Loading 動畫 */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 進度條樣式 */
+        .progress-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .progress-stats span {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .progress-bar-wrapper {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 15px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-details {
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .result-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-message.success {
+            display: block;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(139, 195, 74, 0.3));
+            border: 2px solid rgba(76, 175, 80, 0.6);
+            color: #fff;
+        }
+
+        .result-message.error {
+            display: block;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(229, 57, 53, 0.3));
+            border: 2px solid rgba(244, 67, 54, 0.6);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="header-icon">🎥</span> 夜夜高解析視頻下載器</h1>
+
+        <div class="warning">
+            <strong>⚠️ 高解析度注意事項：</strong>
+            <ul>
+                <li>4K/1440p 影片檔案較大，下載時間較長</li>
+                <li>某些影片可能沒有高解析度版本</li>
+                <li>高解析度下載更容易被偵測，建議適度使用</li>
+            </ul>
+        </div>
+
+        <form action="/download" method="post" id="downloadForm">
+            <div class="form-group">
+                <label for="video_url">📎 YouTube 影片網址：</label>
+                <input type="text"
+                       id="video_url"
+                       name="video_url"
+                       placeholder="貼上 YouTube 影片連結..."
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="quality">🎬 影片品質選擇：</label>
+                <select id="quality" name="quality">
+                    <option value="best">🏆 最高品質 (自動選擇)</option>
+                    <option value="4k">📺 4K (2160p) - 超高解析度</option>
+                    <option value="1440p">💎 2K (1440p) - 高解析度</option>
+                    <option value="1080p">⭐ Full HD (1080p) - 全高清</option>
+                    <option value="720p" selected>✨ HD (720p) - 高清 [推薦]</option>
+                    <option value="480p">📱 SD (480p) - 標準</option>
+                    <option value="audio">🎵 僅音頻 (MP3)</option>
+                </select>
+                <div class="quality-info">
+                    💡 建議：首次使用選擇 720p，穩定性較高
+                </div>
+            </div>
+
+            <button type="submit"><span>🚀 開始下載</span></button>
+
+            <!-- 進度條區域 -->
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-info">
+                    <div class="progress-title" id="progressTitle">準備下載...</div>
+                    <div class="progress-stats">
+                        <span id="progressPercentage">0%</span>
+                        <span id="progressSpeed"></span>
+                        <span id="progressETA"></span>
+                    </div>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="progress-details">
+                    <span id="progressDownloaded">0 MB</span> / <span id="progressTotal">0 MB</span>
+                </div>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+        </form>
+
+        <div class="tip">
+            <strong>💡 下載技巧：</strong>
+            <ul>
+                <li>確保網路連線穩定</li>
+                <li>避免同時下載多個高解析度影片</li>
+                <li>如遇到錯誤，可嘗試較低解析度</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let progressInterval = null;
+
+        // 表單提交處理
+        document.getElementById('downloadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const form = this;
+            const submitButton = form.querySelector('button[type="submit"]');
+            const progressContainer = document.getElementById('progressContainer');
+            const resultMessage = document.getElementById('resultMessage');
+
+            // 隱藏結果訊息
+            resultMessage.style.display = 'none';
+            resultMessage.className = 'result-message';
+
+            // 顯示進度條
+            progressContainer.style.display = 'block';
+
+            // 禁用提交按鈕
+            submitButton.disabled = true;
+            submitButton.style.opacity = '0.6';
+            submitButton.style.cursor = 'not-allowed';
+
+            // 開始監控進度
+            startProgressMonitoring();
+
+            // 提交表單
+            const formData = new FormData(form);
+
+            fetch('/download', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                // 停止進度監控
+                stopProgressMonitoring();
+
+                // 顯示結果
+                resultMessage.innerHTML = data;
+                if (data.includes('✅')) {
+                    resultMessage.className = 'result-message success';
+                } else {
+                    resultMessage.className = 'result-message error';
+                }
+
+                // 重新啟用按鈕
+                submitButton.disabled = false;
+                submitButton.style.opacity = '1';
+                submitButton.style.cursor = 'pointer';
+
+                // 3秒後隱藏進度條
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                }, 3000);
+            })
+            .catch(error => {
+                stopProgressMonitoring();
+                resultMessage.innerHTML = `❌ 下載失敗：${error.message}`;
+                resultMessage.className = 'result-message error';
+
+                submitButton.disabled = false;
+                submitButton.style.opacity = '1';
+                submitButton.style.cursor = 'pointer';
+            });
+        });
+
+        // 開始監控進度
+        function startProgressMonitoring() {
+            progressInterval = setInterval(updateProgress, 500);
+        }
+
+        // 停止監控進度
+        function stopProgressMonitoring() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        // 更新進度顯示
+        function updateProgress() {
+            fetch('/progress')
+                .then(response => response.json())
+                .then(data => {
+                    const progressBarFill = document.getElementById('progressBarFill');
+                    const progressPercentage = document.getElementById('progressPercentage');
+                    const progressSpeed = document.getElementById('progressSpeed');
+                    const progressETA = document.getElementById('progressETA');
+                    const progressTitle = document.getElementById('progressTitle');
+                    const progressDownloaded = document.getElementById('progressDownloaded');
+                    const progressTotal = document.getElementById('progressTotal');
+
+                    // 更新進度條
+                    progressBarFill.style.width = data.percentage + '%';
+                    progressPercentage.textContent = data.percentage + '%';
+
+                    // 更新標題
+                    if (data.title) {
+                        progressTitle.textContent = data.title;
+                    }
+
+                    // 更新速度和預估時間
+                    progressSpeed.textContent = data.speed ? `⚡ ${data.speed}` : '';
+                    progressETA.textContent = data.eta ? `⏱️ ${data.eta}` : '';
+
+                    // 更新下載大小
+                    progressDownloaded.textContent = data.downloaded || '0 MB';
+                    progressTotal.textContent = data.total || '0 MB';
+
+                    // 根據狀態改變進度條顏色
+                    if (data.status === 'completed') {
+                        progressBarFill.style.background = 'linear-gradient(90deg, #4caf50, #66bb6a)';
+                        progressTitle.textContent = '✅ ' + (data.title || '下載完成！');
+                    } else if (data.status === 'processing') {
+                        progressBarFill.style.background = 'linear-gradient(90deg, #ff9800, #ffa726)';
+                        progressTitle.textContent = '🔄 處理中：' + (data.title || '合併音視頻...');
+                    } else if (data.status === 'error') {
+                        progressBarFill.style.background = 'linear-gradient(90deg, #f44336, #e57373)';
+                    }
+                })
+                .catch(error => {
+                    console.error('獲取進度失敗:', error);
+                });
+        }
+
+        // 根據選擇的品質顯示提示
+        document.getElementById('quality').addEventListener('change', function() {
+            const quality = this.value;
+            const info = document.querySelector('.quality-info');
+
+            const tips = {
+                'best': '💡 自動選擇最佳可用品質，推薦使用',
+                '4k': '💡 4K 超高清！需要強大設備播放，檔案超大（約3-5GB）',
+                '1440p': '💡 2K 高解析度，品質優秀，檔案較大（約1-2GB）',
+                '1080p': '💡 Full HD 全高清，平衡品質與檔案大小（約500MB-1GB）',
+                '720p': '💡 建議首選！穩定性高，品質優良（約200-400MB）',
+                '480p': '💡 快速下載，適合移動設備觀看（約100-200MB）',
+                'audio': '💡 僅下載音頻，最適合聽音樂（約5-10MB）'
+            };
+
+            info.textContent = tips[quality] || tips['720p'];
+        });
+
+        // URL 輸入框自動驗證
+        document.getElementById('video_url').addEventListener('input', function(e) {
+            const url = e.target.value;
+            const isValid = url.includes('youtube.com') || url.includes('youtu.be');
+
+            if (url.length > 10) {
+                if (isValid) {
+                    e.target.style.borderColor = 'rgba(40, 167, 69, 0.8)';
+                } else {
+                    e.target.style.borderColor = 'rgba(255, 107, 107, 0.8)';
+                }
+            } else {
+                e.target.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+            }
+        });
+
+        // 頁面載入時的動畫
+        window.addEventListener('load', function() {
+            const container = document.querySelector('.container');
+            container.style.animation = 'slideIn 0.8s ease-out';
+        });
+    </script>
+</body>
+</html>
