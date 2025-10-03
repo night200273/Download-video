@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Downloads
+downloads/
+
+# Sensitive files - DO NOT COMMIT
+cookies.txt
+*_cookies.txt
+
+# OS
+.DS_Store
+Thumbs.db
